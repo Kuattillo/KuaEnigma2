@@ -122,7 +122,7 @@ async function loadGuide() {
     const sum = el('summary');
     sum.append(el('span', 'g-time', hhmm(s)), el('span', 'g-title', title));
     if (live) sum.append(el('span', 'g-live', 'Ahora'));
-    const control = c.ref && e > t ? recControl(c.ref, item) : null;
+    const control = c.ref && s > t ? recControl(c.ref, item) : null;
     if (control) sum.append(control.icon);
     const det = el('div', 'g-detail');
     det.append(el('p', '', desc || 'Sin descripción.'),
