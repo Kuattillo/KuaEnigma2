@@ -4,7 +4,7 @@ import { chainFor } from './audio.js';
 import { el, fillLogo } from './dom.js';
 
 const START_TIMEOUT_MS = 9000;
-const MAX_RETRIES = 2;
+const MAX_RETRIES = 3;
 
 /**
  * Lo que una casilla necesita de la aplicación.
@@ -245,7 +245,7 @@ export class Tile {
         {
           enableWorker: true,
           lazyLoad: false,
-          stashInitialSize: 384,
+          stashInitialSize: 256,
           liveBufferLatencyChasing: live,
           liveBufferLatencyMaxLatency: 4,
           liveBufferLatencyMinRemain: 1,

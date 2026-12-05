@@ -442,23 +442,26 @@ class Handler(BaseHTTPRequestHandler):
         candidates = [urls] if isinstance(urls, str) else urls
         response = probe = initial = None
         last: RuntimeError | None = None
-        for attempt in range(2):  # el deco a veces tarda en mandar el PMT: un segundo intento lo salva
+        for attempt in range(4):  # tres reintentos antes de dar el canal por perdido
+            # los dos primeros intentos solo por el puerto principal: el de reserva suele transcodificar el
+            # deco a menor resolución y solo debe usarse cuando el principal no responde de ninguna forma
+            urls = candidates[:1] if attempt < 2 else candidates
             try:
-                response, probe, initial = app.streamer.open_stream(candidates, key)
+                response, probe, initial = app.streamer.open_stream(urls, key)
                 break
             except RuntimeError as exc:
                 last = exc
-                if attempt == 0:
-                    time.sleep(0.5)
+                if attempt < 3:
+                    time.sleep(0.6 * (attempt + 1))
         if response is None or probe is None or initial is None:
             self._json(502, {"error": str(last) if last else "no se pudo abrir el canal"})
             return
         app.remember_tracks(key, probe)
         single = len(probe.audio_tracks) <= 1
-        if probe.direct and ":8001/" in probe.url and single and audio in (None, probe.audio_default):
+        if probe.direct and single and audio in (None, probe.audio_default):
             app.add_stream(key, response.close)
             try:
-                self._relay_response(response, initial)
+                self._relay_response(response, initial, "direct")
             finally:
                 app.drop_stream(key, response.close)
             return
@@ -468,25 +471,27 @@ class Handler(BaseHTTPRequestHandler):
                 "error": f"el canal va en {probe.vcodec}/{','.join(probe.acodecs)} y hace falta ffmpeg para convertirlo",
             })
             return
-        response.close()  # ffmpeg abre su propia conexión al mismo flujo
-        transcode_url = probe.url
+        # el vídeo H.264 se copia tal cual (calidad intacta); solo el audio se pasa a AAC
+        copy_video = probe.copyable
         try:
-            process = app.streamer.start_transcode(probe, transcode_url, low, audio)
+            process = app.streamer.start_pipe(probe, response, initial, low, audio, copy_video)
         except OSError as exc:
             response.close()
             self._json(502, {"error": f"no se pudo arrancar ffmpeg: {exc}"})
             return
         app.add_stream(key, process.kill)
         try:
-            self._relay_process(process)
+            self._relay_process(process, "remux" if copy_video else "transcode")
         finally:
             app.drop_stream(key, process.kill)
 
-    def _relay_process(self, process: Any) -> None:
+    def _relay_process(self, process: Any, mode: str = "") -> None:
         try:
             self.send_response(200)
             self.send_header("Content-Type", "video/mp2t")
             self.send_header("Cache-Control", "no-store")
+            if mode:
+                self.send_header("X-Kua-Mode", mode)
             self.end_headers()
             assert process.stdout is not None
             while True:
@@ -500,7 +505,7 @@ class Handler(BaseHTTPRequestHandler):
             if process.poll() is None:
                 process.kill()
 
-    def _relay_response(self, response: Any, initial: bytes = b"") -> None:
+    def _relay_response(self, response: Any, initial: bytes = b"", mode: str = "") -> None:
         try:
             self.send_response(response.status)
             self.send_header("Content-Type", "video/mp2t")
@@ -508,6 +513,8 @@ class Handler(BaseHTTPRequestHandler):
                 if response.headers.get(key):
                     self.send_header(key, response.headers[key])
             self.send_header("Cache-Control", "no-store")
+            if mode:
+                self.send_header("X-Kua-Mode", mode)
             self.end_headers()
             if initial:
                 self.wfile.write(initial)

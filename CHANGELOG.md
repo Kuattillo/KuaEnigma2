@@ -3,6 +3,18 @@
 El conteo de versiones empieza en la **1.0.0** (5 de diciembre de 2026). A partir de aquí:
 `1.0.x` para correcciones, `1.1.0` para funciones nuevas y `2.0.0` si cambia algo incompatible.
 
+## 1.0.1 — 2026-12-05
+
+- **Más calidad y arranque más rápido**: el 1080p se mantiene en 1080p (antes bajaba a 720p), el SD conserva
+  su resolución corrigiendo el aspecto anamórfico, `preset medium` con CRF 20 y hasta 12 Mbps. Medido: LA 1 HD
+  pasa de 4,2 a 3,2 s hasta la primera imagen y CUATRO de 6,5 a 2,9 s.
+- El vídeo se **copia sin recomprimir** cuando el flujo trae SPS+PPS+IDR (solo se convierte el audio a AAC); si
+  el canal empieza a mitad de GOP, como los de Movistar, se transcodifica a resolución nativa.
+- ffmpeg se alimenta por tubería de la conexión ya abierta al deco: sin segunda conexión ni espera extra.
+- **Reintentos**: cuatro intentos con espera creciente antes de dar error (y tres en el navegador); los dos
+  primeros solo por el puerto principal para no caer antes de tiempo en la transcodificación del deco (8002).
+- Corregido el mapeo de programas de ffmpeg (`0:v:0`/`0:a:N`), que fallaba con ffmpeg 7.
+
 ## 1.0.0 — 2026-12-05
 
 Primera versión publicada de KuaEnigma2, el fork de TDT local para ver en el navegador los canales de un

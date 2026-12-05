@@ -26,8 +26,8 @@ from .config import Config
 
 log = logging.getLogger(__name__)
 
-PROBE_BYTES = 4_000_000
-PROBE_SECONDS = 10
+PROBE_BYTES = 1_500_000
+PROBE_SECONDS = 6
 CACHE_SECONDS = 900
 VIDEO_H264 = 0x1B
 AUDIO_OK = {0x0F, 0x03, 0x04}  # AAC, MPEG-1 audio (mp2/mp3)
@@ -97,6 +97,8 @@ class Probe:
     program_index: int = 1
     audio_tracks: tuple[AudioTrack, ...] = ()
     audio_default: int = 0
+    copyable: bool = False  # H.264 con SPS+PPS+IDR al principio: se puede copiar sin recomprimir
+    video_pid: int = 0
 
 
 def service_id(ref: str) -> int:
@@ -292,6 +294,40 @@ def _has_video(data: bytes, sid: int) -> bool:
     return any(_pmt_pids(section)[2] for _pid, section in _sections(data, pmt))
 
 
+def _video_payload(data: bytes, pid: int) -> bytes:
+    """Carga útil concatenada del PID de vídeo, para buscar NAL units."""
+    out = bytearray()
+    start = _aligned(data)
+    for i in range(start, len(data) - 187, 188):
+        packet = data[i : i + 188]
+        if packet[0] != 0x47 or (((packet[1] & 0x1F) << 8) | packet[2]) != pid:
+            continue
+        afc = (packet[3] >> 4) & 0x03
+        pos = 4
+        if afc & 0x02:
+            pos += 1 + packet[4]
+        if pos < 188 and packet[3] & 0x10:
+            out += packet[pos:]
+    return bytes(out)
+
+
+def _clean_start(data: bytes, pid: int) -> bool:
+    """¿Trae el flujo SPS y un IDR? Sin ellos un navegador no puede empezar a decodificar una copia."""
+    payload = _video_payload(data, pid)
+    sps = False
+    i = 0
+    while True:
+        j = payload.find(b"\x00\x00\x01", i)
+        if j < 0 or j + 3 >= len(payload):
+            return False
+        kind = payload[j + 3] & 0x1F
+        if kind == 7:
+            sps = True
+        elif kind == 5 and sps:
+            return True
+        i = j + 3
+
+
 class TransportFilter:
     """Deja pasar solo los paquetes del programa pedido y reescribe la PAT para que ffmpeg vea un único programa."""
 
@@ -391,7 +427,7 @@ class Streamer:
                     if not chunk:
                         break
                     data.extend(chunk)
-                    if len(data) >= 1_000_000 and _has_video(bytes(data), service_id(ref)):
+                    if len(data) >= 256_000 and _has_video(bytes(data), service_id(ref)):
                         break
             except (OSError, urllib.error.URLError) as exc:
                 response.close()
@@ -403,7 +439,8 @@ class Streamer:
                 continue
             probe = parse_probe(bytes(data), ref, url)
             if probe.pmt_pid and probe.es_pids:
-                return response, probe, bytes(data)
+                raw = bytes(data)
+                return response, probe, raw[_aligned(raw):]
             response.close()
             last_error = RuntimeError("el deco no entrega este canal en claro")
         raise last_error or RuntimeError("no se pudo abrir el canal en el deco")
@@ -413,34 +450,82 @@ class Streamer:
     def ffmpeg() -> str:
         return shutil.which("ffmpeg") or ""
 
-    def command(self, probe: Probe, url: str | None = None, low: bool = False, audio: int | None = None) -> list[str]:
-        """ffmpeg que lee del deco un solo programa y lo deja en H.264/AAC a resolución fija.
+    def command(self, probe: Probe, url: str | None = None, low: bool = False, audio: int | None = None,
+                copy_video: bool = False, pipe_input: bool = False) -> list[str]:
+        """ffmpeg que deja el canal en MPEG-TS que el navegador entiende.
 
-        ``low``: para el mosaico (854×480, ultrafast), que cuatro casillas a la vez pesan mucho.
+        ``copy_video``: el vídeo ya es H.264 y se copia tal cual (calidad intacta y arranque casi inmediato);
+        solo se recodifica el audio a AAC. ``pipe_input``: lee por la entrada estándar el flujo ya abierto
+        contra el deco, para no abrir una segunda conexión.
         """
         ffmpeg = self.ffmpeg()
-        if low:
+        if copy_video:
+            # el deco no repite SPS/PPS en cada IDR: se inyectan para que el decodificador del navegador arranque
+            video = ["-c:v", "copy", "-bsf:v", "dump_extra"]
+            audio_args = ["-c:a", "aac", "-b:a", "160k", "-ac", "2"]
+        elif low:
             scale = "854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2"
-            rate = ["-preset", "ultrafast", "-b:v", "1300k", "-maxrate", "1600k", "-bufsize", "3200k"]
+            video = [
+                "-vf", "scale=" + scale,
+                "-c:v", "libx264", "-preset", "ultrafast", "-b:v", "1300k", "-maxrate", "1600k",
+                "-bufsize", "3200k", "-tune", "zerolatency",
+                "-profile:v", "main", "-pix_fmt", "yuv420p",
+            ]
+            audio_args = ["-c:a", "aac", "-b:a", "128k", "-ac", "2"]
         else:
-            scale = "1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2"
-            rate = ["-preset", "veryfast", "-b:v", "2500k", "-maxrate", "3000k", "-bufsize", "6000k"]
-        video = [
-            "-vf", "scale=" + scale,
-            "-c:v", "libx264", *rate, "-tune", "zerolatency",
-            "-profile:v", "main", "-pix_fmt", "yuv420p",
-        ]
-        source = url or probe.url
-        program = probe.program_index
+            # sin reescalar hacia arriba: SD se queda en su tamaño (corrigiendo el aspecto anamórfico) y
+            # 1080p se mantiene en 1080p. CRF en vez de bitrate fijo: más calidad por píxel.
+            scale = "scale=iw*sar:ih,setsar=1,scale=w='min(1920,iw)':h='min(1080,ih)'"
+            video = [
+                "-vf", scale,
+                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "12M", "-bufsize", "24M",
+                "-tune", "zerolatency", "-profile:v", "high", "-pix_fmt", "yuv420p",
+            ]
+            audio_args = ["-c:a", "aac", "-b:a", "160k", "-ac", "2"]
+        source = "pipe:0" if pipe_input else (url or probe.url)
         track = audio if audio is not None and 0 <= audio < len(probe.audio_tracks) else probe.audio_default
         return [
             ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
-            "-probesize", "300000", "-analyzeduration", "500000",
+            "-fflags", "+nobuffer+genpts", "-probesize", "200000", "-analyzeduration", "150000",
             "-i", source,
-            "-map", f"0:p:{program}:v:0?", "-map", f"0:p:{program}:a:{track}?",
-            *video, "-c:a", "aac", "-b:a", "128k", "-ac", "2",
+            "-map", "0:v:0?", "-map", f"0:a:{track}?",
+            *video, *audio_args,
+            "-muxdelay", "0", "-muxpreload", "0",
             "-f", "mpegts", "-flush_packets", "1", "pipe:1",
         ]
+
+    def start_pipe(self, probe: Probe, response: Any, initial: bytes, low: bool = False,
+                   audio: int | None = None, copy_video: bool = False) -> subprocess.Popen[bytes]:
+        """Arranca ffmpeg alimentándolo con la conexión ya abierta al deco (sin reconectar)."""
+        cmd = self.command(probe, low=low, audio=audio, copy_video=copy_video, pipe_input=True)
+        process = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None)
+
+        def pump() -> None:
+            try:
+                if initial:
+                    process.stdin.write(initial)  # type: ignore[union-attr]
+                while True:
+                    chunk = response.read(65536)
+                    if not chunk:
+                        break
+                    process.stdin.write(chunk)  # type: ignore[union-attr]
+            except (BrokenPipeError, OSError, ValueError):
+                pass
+            finally:
+                try:
+                    process.stdin.close()  # type: ignore[union-attr]
+                except (OSError, ValueError):
+                    pass
+                try:
+                    response.close()
+                except OSError:
+                    pass
+
+        threading.Thread(target=pump, daemon=True, name="kua-deco").start()
+        log.info("%s %s (%s/%s, audio %s)%s", "copiando vídeo de" if copy_video else "transcodificando",
+                 probe.url.rsplit("/", 1)[-1][:42], probe.vcodec, ",".join(probe.acodecs),
+                 audio if audio is not None else probe.audio_default, " mosaico" if low else "")
+        return process
 
     def start_transcode(self, probe: Probe, url: str, low: bool = False, audio: int | None = None) -> subprocess.Popen[bytes]:
         log.info("transcodificando %s (%s/%s, audio %s)%s", url.rsplit("/", 1)[-1][:42], probe.vcodec, ",".join(probe.acodecs),
@@ -498,15 +583,16 @@ def parse_probe(data: bytes, ref: str, url: str = "") -> Probe:
     vcodec = NAMES.get(video_types[0], "desconocido") if video_types else "desconocido"
     acodecs = tuple(NAMES.get(t, "otro") for t in audio_types) or ("ninguno",)
     direct = bool(video_types) and video_types[0] == VIDEO_H264 and bool(audio_types) and all(t == 0x0F for t in audio_types)
+    copyable = bool(video_types) and video_types[0] == VIDEO_H264 and _clean_start(bytes(data), video_pid)
     probe = Probe(
         vcodec=vcodec, acodecs=acodecs, direct=direct, sid=wanted, pmt_pid=pmt_pid,
         es_pids=tuple(sorted(set(es_pids))), pcr_pid=pcr_pid, pat=pat, url=url,
         program_index=(list(pat).index(wanted) + 1 if wanted in pat else 1),
-        audio_tracks=tracks, audio_default=default_audio(tracks),
+        audio_tracks=tracks, audio_default=default_audio(tracks), copyable=copyable, video_pid=video_pid,
     )
     log.info(
         "flujo %s: %s/%s (programa %d, %s)", url.rsplit("/", 1)[-1][:8], vcodec, ",".join(acodecs), wanted,
-        "directo" if direct else "transcodificar",
+        "directo" if direct else ("copia de vídeo" if copyable else "transcodificar"),
     )
     return probe
 

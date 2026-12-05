@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from kuaenigma2.config import Config
 from kuaenigma2.stream import (
+    AudioTrack,
     Probe,
+    Streamer,
     TransportFilter,
     _parse_pat,
     _pmt_pids,
@@ -171,3 +174,39 @@ def test_default_audio_without_spanish_is_first():
     probe = parse_probe(_packet(0, _pat([(1, 0x0100)]), pusi=True) + _packet(0x0100, pmt, pusi=True), "1:0:19:1:1:1:C00000:0:0:0:", "http://d/x")
     assert [t.label for t in probe.audio_tracks] == ["Inglés", "Francés"]
     assert probe.audio_default == 0
+
+
+def test_h264_con_ac3_sin_idr_no_se_copia():
+    pmt = _pmt_with_audio(1, [(0x1B, 0x00AB, b""), (0x06, 0x0050, bytes([0x6A, 2, 0x80, 0x44]) + _lang("spa"))])
+    probe = parse_probe(_packet(0, _pat([(1, 0x0100)]), pusi=True) + _packet(0x0100, pmt, pusi=True), "1:0:19:1:1:1:C00000:0:0:0:", "http://d/x")
+    assert probe.copyable is False  # el deco empieza a mitad de GOP: hay que transcodificar
+    assert probe.direct is False  # AC-3 no lo decodifica el navegador
+
+
+def test_h264_con_sps_e_idr_se_puede_copiar():
+    pmt = _pmt_with_audio(1, [(0x1B, 0x00AB, b""), (0x0F, 0x0050, _lang("spa"))])
+    data = (
+        _packet(0, _pat([(1, 0x0100)]), pusi=True)
+        + _packet(0x0100, pmt, pusi=True)
+        + _packet(0x00AB, b"\x00\x00\x01\x67\x42\x00\x1e", pusi=True)
+        + _packet(0x00AB, b"\x00\x00\x01\x65\x88\x84", pusi=True)
+    )
+    probe = parse_probe(data, "1:0:19:1:1:1:C00000:0:0:0:", "http://d/x")
+    assert probe.copyable is True
+
+
+def test_mpeg2_no_se_puede_copiar():
+    pmt = _pmt_with_audio(1, [(0x02, 0x00AB, b""), (0x03, 0x0050, _lang("spa"))])
+    probe = parse_probe(_packet(0, _pat([(1, 0x0100)]), pusi=True) + _packet(0x0100, pmt, pusi=True), "1:0:19:1:1:1:C00000:0:0:0:", "http://d/x")
+    assert probe.copyable is False and probe.direct is False
+
+
+def test_ffmpeg_copia_el_video_cuando_solo_hay_que_convertir_el_audio():
+    probe = Probe(
+        vcodec="h264", acodecs=("ac3",), direct=False, copyable=True, url="http://deco/1",
+        audio_tracks=(AudioTrack(0, 0x50, "ac3", "spa", "Español"),), audio_default=0,
+    )
+    cmd = Streamer(Config()).command(probe, copy_video=True)
+    assert cmd[cmd.index("-c:v") + 1] == "copy"
+    assert "libx264" not in cmd
+    assert cmd[cmd.index("-c:a") + 1] == "aac"

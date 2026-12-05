@@ -12,7 +12,8 @@ la guía, el sonido y el aspecto. Aquí se le quitó la TDT, la radio y U7D, y s
 - **Canales del deco**: lee `/web/getallservices`, elige el bouquet configurado y respeta sus secciones
   (`----CINE----`, `----DEPORTES----`…) como categorías. Los separadores no se listan como canales.
 - **Reproducción**: MPEG-TS del deco. Si el canal ya es H.264/AAC se reenvía tal cual; si va en MPEG-2 (la
-  mayoría de los SD de Movistar+) se transcodifica con ffmpeg a 720p H.264/AAC. Los canales cifrados salen
+  mayoría de los SD de Movistar+) se transcodifica con ffmpeg manteniendo su resolución nativa (1080p sigue en
+  1080p, el SD no se reescala) a H.264/AAC. Los canales cifrados salen
   descifrados por el propio deco (OSCam); si un puerto los entrega cifrados se prueba el otro (8001/8002).
 - **Guía Koala 7 días**: XMLTV de `jungle-team` + su mapa *service reference → canal*. Se empareja por
   referencia y, para los pocos que no tienen, por nombre normalizado. Se refresca sola.
@@ -84,16 +85,17 @@ nunca se devuelve a la página. En **Ajustes ▸ Deco** hay un botón para proba
 | Fuente | Qué se hace |
 |---|---|
 | Canal H.264 + audio AAC/MP3 por 8001 | se reenvía tal cual (arranque ~3 s) |
-| Canal MPEG-2 (SD) | ffmpeg lee el múltiplex, mapea el programa por índice de PAT y saca 720p H.264/AAC |
-| 8001 cifrado o sin PMT | se prueba 8002 (transtreamproxy) y se transcodifica igualmente |
+| Canal MPEG-2 (SD) | ffmpeg lee el flujo por tubería y saca H.264/AAC a resolución nativa (SD corregido de aspecto) |
+| Canal H.264 con SPS+PPS+IDR | se copia el vídeo sin recomprimir y solo se convierte el audio a AAC |
+| 8001 cifrado o sin PMT | tras dos reintentos por 8001 se prueba 8002 (transtreamproxy) |
 | Grabaciones | ffmpeg lee la referencia `1:0:0:0:0:0:0:0:0:0:<ruta>` y transcodifica |
 
 El navegador reproduce MPEG-TS con [mpegts.js](https://github.com/xqq/mpegts.js), incluido en `static/vendor`.
 
 ## Límites conocidos (v1.0)
 
-- **El multivisión y los canales SD gastan CPU**: cada casilla SD es una transcodificación. En un N100 van
-  tres o cuatro a 720p, pero no esperes milagros.
+- **El multivisión y los canales SD gastan CPU**: cada casilla del mosaico es una transcodificación a 480p; en
+  vista simple el 1080p se reescala a 1080p con CRF 20 y `preset medium` (unos 3× tiempo real en un i7-13620H).
 - **Las grabaciones no permiten saltar** en el tiempo: se transcodifican al vuelo y el flujo no tiene
   duración conocida. Se pueden ver enteras.
 - Un canal que el deco no entrega en claro por ninguno de los dos puertos muestra un aviso; no hay forma de
