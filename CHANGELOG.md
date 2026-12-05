@@ -1,6 +1,6 @@
 # Historial de versiones
 
-## Sin publicar
+## 1.2.0 — 2026-12-05
 
 - **Interfaz redimensionable**: asa vertical entre el vídeo y la lista (ancho de la lista) y asa horizontal
   bajo la pantalla que cambia el alto del vídeo dejando el faldón de información completo (ya no se encoge
