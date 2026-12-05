@@ -9,6 +9,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.9"
+dynamic = ["version"]
 dependencies = []
 keywords = ["enigma2", "openwebif", "iptv", "movistar", "epg", "vuplus"]
 classifiers = [
