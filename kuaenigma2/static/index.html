@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>KuaEnigma2</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-multi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></g></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="14" height="12" rx="1.5"/><rect x="9" y="11" width="12" height="10" rx="1.5"/></g></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v4h-4"/></g></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l1.9 4.9L19 9.8l-5.1 1.9L12 17l-1.9-5.3L5 9.8l5.1-1.9z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></g></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h6M7 13h10M7 17h4"/></g></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l4.5 3.5v-15L7 6H4z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M17.5 6.5a8 8 0 0 1 0 11"/></g></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-on" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.8l5.9-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></g></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" opacity=".55"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1" fill="currentColor" stroke="none"/><path d="M3.6 3.6l16.8 16.8" opacity=".75"/></g></symbol>
+  <symbol id="i-rec" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.1" fill="currentColor" stroke="none"/></g></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h14"/><path d="M14 4.5L17.5 8 14 11.5"/><path d="M21 16H7"/><path d="M10 12.5L6.5 16l3.5 3.5"/></g></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16" fill="none"/><path d="M5.5 8h1M5.5 11h1" stroke-linecap="round"/></g></symbol>
+</svg>
+<div class="app" id="app">
+
+  <main class="stage" aria-label="Reproductor">
+    <div class="screen" id="screen">
+      <div class="tiles single" id="tiles"></div>
+      <div class="osd" id="osd" aria-hidden="true">
+        <span class="osd-num" id="osdNum"></span>
+        <span class="osd-name" id="osdName"></span>
+      </div>
+      <section class="assist" id="assist" hidden aria-label="Asistente">
+        <form class="assist-form" id="askForm" autocomplete="off">
+          <input id="askInput" type="text" maxlength="500" aria-label="Pregunta o da una orden al asistente"
+                 placeholder="«pon Movistar Plus», «La 1 y Cuatro en multivisión rotando cada 30 s»…">
+          <button class="btn primary" type="submit" id="askGo">Enviar</button>
+          <button class="btn" type="button" id="askClose">Cerrar</button>
+        </form>
+        <div class="assist-out" id="askOut" role="status" aria-live="polite"></div>
+      </section>
+      <section class="guide" id="guide" hidden aria-labelledby="guideTitle">
+        <header class="guide-head">
+          <h3 id="guideTitle">Programación</h3>
+          <span class="g-status" id="guideStatus" role="status" aria-live="polite"></span>
+          <button class="btn" id="guideClose" type="button">Cerrar</button>
+        </header>
+        <div class="guide-body" id="guideBody"></div>
+      </section>
+    </div>
+    <div class="deck">
+      <div class="now">
+        <span class="now-logo" id="nowLogo"></span>
+        <span class="now-num" id="nowNum">--</span>
+        <div class="now-text">
+          <h2 id="nowName">Sin canal</h2>
+          <p id="nowInfo" role="status" aria-live="polite">Elige un canal de la lista.</p>
+          <p class="now-epg" id="nowEpg"></p>
+          <span class="epg-bar" id="epgBar" hidden><i></i></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="multi-ctl" id="multiCtl" hidden>
+          <div class="seg" role="group" aria-label="Disposición">
+            <button id="lyMosaic" type="button" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg><span>Cuadrícula</span></button>
+            <button id="lyFocus" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-focus"/></svg><span>Foco</span></button>
+          </div>
+          <button class="btn" id="btnRot" type="button" aria-pressed="false" title="Pasa el audio de una casilla a la siguiente"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg><span>Rotar</span></button>
+          <select id="rotSecs" aria-label="Segundos entre cambios">
+            <option value="10">10 s</option>
+            <option value="15">15 s</option>
+            <option value="20" selected>20 s</option>
+            <option value="30">30 s</option>
+            <option value="45">45 s</option>
+            <option value="60">60 s</option>
+          </select>
+        </div>
+        <button class="btn" id="btnMulti" type="button" aria-pressed="false" title="Ver cuatro canales a la vez"><svg class="ic" aria-hidden="true"><use href="#i-multi"/></svg><span>Multivisión</span></button>
+        <button class="btn" id="btnAsk" type="button" aria-pressed="false" hidden title="Preguntar o dar órdenes a la IA local (Ctrl+K)"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Asistente</span></button>
+        <button class="btn" id="btnGuide" type="button" aria-pressed="false" title="Programación del canal activo"><svg class="ic" aria-hidden="true"><use href="#i-guide"/></svg><span>Guía</span></button>
+        <button class="btn" id="btnSound" type="button" title="Igualar el volumen y ecualizador"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span>Sonido</span></button>
+        <button class="btn" id="btnFav" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span>Favorito</span></button>
+        <button class="btn" id="btnPip" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pip"/></svg><span>Ventana flotante</span></button>
+        <button class="btn" id="btnFull" type="button"><svg class="ic" aria-hidden="true"><use href="#i-full"/></svg><span>Pantalla completa</span></button>
+        <button class="btn danger" id="btnStop" type="button" title="Pedir al deco que corte el stream de este canal"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg><span>Parar deco</span></button>
+        <button class="btn" id="btnPanel" type="button" aria-controls="panel" aria-expanded="true"><svg class="ic" aria-hidden="true"><use href="#i-panel"/></svg><span>Ocultar lista</span></button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel" id="panel" aria-label="Canales">
+    <header class="panel-head">
+      <div class="brand">
+        <img class="brand-mark" src="/logo-mark.svg" alt="" width="46" height="46">
+        <div class="brand-text">
+          <h1 class="brand-name" title="KuaEnigma2 · los canales de tu deco">KuaEnigma2</h1>
+          <span class="brand-version" id="brandVersion">v1.0.0</span>
+        </div>
+      </div>
+      <div class="title-row">
+        <span class="meta" id="meta"></span>
+      </div>
+      <div class="seg kinds" id="kinds" role="group" aria-label="Tipo de lista">
+        <button type="button" data-kind="tv" aria-pressed="true">Canales</button>
+        <button type="button" data-kind="rec" aria-pressed="false" title="Grabaciones del disco del deco">Grabaciones</button>
+      </div>
+      <input type="search" id="q" placeholder="Buscar canal" autocomplete="off" aria-label="Buscar canal">
+      <div class="filters">
+        <select id="cat" aria-label="Sección"></select>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="onlyFav"> Solo favoritos</label>
+      </div>
+    </header>
+
+    <ul class="list" id="list"></ul>
+
+    <footer class="panel-foot">
+      <div class="foot-actions">
+        <button class="btn" id="btnRefresh" type="button">Actualizar</button>
+        <button class="btn" id="btnSettings" type="button" title="Deco, guía y asistente">Ajustes</button>
+      </div>
+      <p class="foot-msg" id="footMsg" role="status" aria-live="polite"></p>
+      <p class="foot-about"><span id="aboutVersion">KuaEnigma2</span> · <a href="/about.html" target="_blank" rel="noopener">Créditos</a>
+        <button class="btn side-toggle" id="btnSide" type="button" title="Mover la lista al otro lado" aria-label="Mover la lista al otro lado">
+          <svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg>
+        </button>
+        <button class="btn" id="btnQuit" type="button" hidden title="Cierra el servidor">Salir</button></p>
+      <details class="keys">
+        <summary>Atajos de teclado</summary>
+        <dl>
+          <dt>0–9, Intro</dt><dd>ir al número de canal</dd>
+          <dt>Re Pág / Av Pág</dt><dd>canal anterior / siguiente</dd>
+          <dt>↑ ↓</dt><dd>lo mismo, con el foco fuera del vídeo</dd>
+          <dt>S</dt><dd>favorito</dd>
+          <dt>F</dt><dd>pantalla completa</dd>
+          <dt>M</dt><dd>silenciar</dd>
+          <dt>P</dt><dd>ventana flotante</dd>
+          <dt>G</dt><dd>guía de programación del canal (Esc la cierra)</dd>
+          <dt>V</dt><dd>multivisión (4 canales)</dd>
+          <dt>← →</dt><dd>multivisión: pasar el audio a otra casilla</dd>
+          <dt>R</dt><dd>multivisión: rotar el audio</dd>
+          <dt>C</dt><dd>ocultar / mostrar la lista</dd>
+          <dt>/</dt><dd>buscar</dd>
+        </dl>
+      </details>
+    </footer>
+  </aside>
+
+</div>
+
+<dialog class="dlg dlg-wide" id="setDlg" aria-labelledby="setTitle">
+  <form id="setForm" autocomplete="off" novalidate>
+    <h3 id="setTitle">Ajustes</h3>
+    <div class="tabs" id="setTabs" role="tablist" aria-label="Secciones de ajustes"></div>
+    <div class="tab-panels" id="setPanels"></div>
+    <p class="dlg-msg" id="setMsg" role="status"></p>
+    <div class="dlg-actions">
+      <button class="btn primary" type="submit">Guardar</button>
+      <button class="btn" type="button" id="setClose">Cerrar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dlg dlg-wide" id="soundDlg" aria-labelledby="soundTitle">
+  <h3 id="soundTitle">Sonido</h3>
+  <fieldset class="snd-scope">
+    <legend>Los cambios valen para</legend>
+    <label class="chk"><input type="radio" name="soundScope" id="soundGlobal" value="global"> Todos los canales</label>
+    <label class="chk"><input type="radio" name="soundScope" id="soundChannel" value="channel"> <span id="soundChannelName">Solo este canal</span></label>
+  </fieldset>
+  <section class="snd-sec" aria-labelledby="levelTitle">
+    <h4 id="levelTitle">Igualar el volumen</h4>
+    <label class="chk"><input type="checkbox" id="levelOn"> Igualar el volumen: sube lo que suena bajo y baja lo que suena alto</label>
+    <label>Nivel al que igualar <output id="levelTargetOut"></output>
+      <input type="range" id="levelTarget" min="-40" max="-6" step="1"></label>
+    <label>Lo máximo que puede subir <output id="levelBoostOut"></output>
+      <input type="range" id="levelBoost" min="0" max="24" step="1"></label>
+    <p class="dlg-hint" id="levelRead" role="status"></p>
+    <p class="dlg-hint" id="levelOwn"></p>
+    <button class="btn" type="button" id="levelUseGlobal" hidden>Usar el ajuste de todos los canales</button>
+  </section>
+  <section class="snd-sec" aria-labelledby="eqTitle">
+    <h4 id="eqTitle">Ecualizador</h4>
+    <label class="chk"><input type="checkbox" id="eqOn"> Activar el ecualizador</label>
+    <label>Preajuste <select id="eqPreset"></select></label>
+    <div class="eq-bands" id="eqBands"></div>
+    <p class="dlg-hint" id="eqOwn"></p>
+    <button class="btn" type="button" id="eqUseGlobal" hidden>Usar el ajuste de todos los canales</button>
+  </section>
+  <p class="dlg-hint" id="soundNote"></p>
+  <div class="dlg-actions">
+    <button class="btn primary" type="button" id="soundClose">Cerrar</button>
+  </div>
+</dialog>
+
+<script src="/vendor/mpegts.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

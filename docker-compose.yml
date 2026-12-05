@@ -1,0 +1,20 @@
+services:
+  kuaenigma2:
+    image: kuaenigma2:1.0.0
+    container_name: kuaenigma2
+    pull_policy: never
+    restart: always
+    network_mode: host
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Europe/Madrid}
+      - E2_HOST=${E2_HOST:-}
+      - E2_PORT=${E2_PORT:-888}
+      - E2_USER=${E2_USER:-}
+      - E2_PASSWORD=${E2_PASSWORD:-}
+      - E2_BOUQUET=${E2_BOUQUET:-Movistar+ IPLUSHD}
+    volumes:
+      - ${DOCKERS:-/srv/docker}/kuaenigma2:/data
+    command: ["python", "-m", "kuaenigma2", "--lan", "--port", "8789"]

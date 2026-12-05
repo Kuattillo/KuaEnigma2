@@ -1,0 +1,42 @@
+KuaEnigma2
+Copyright 2026 KuaEnigma2 contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Redistributions of this work, with or without modification, must keep this NOTICE
+file (Apache License 2.0, section 4(d)) and credit the projects below.
+
+------------------------------------------------------------------------------
+Based on
+------------------------------------------------------------------------------
+
+TDT local  https://github.com/LaQuay/TDTChannels
+  Licence: Apache License 2.0.
+  KuaEnigma2 is a fork of the TDT local viewer (player, multi-view, guide, sound and
+  look). The TDTChannels channel lists and the tdtchannels.com guides are NOT used or
+  distributed by this fork.
+
+mpegts.js  https://github.com/xqq/mpegts.js
+  Licence: Apache License 2.0. Bundled, unmodified, in kuaenigma2/static/vendor/
+  (licence text in mpegts.js-LICENSE.txt). Plays the MPEG-TS that the decoder sends.
+
+------------------------------------------------------------------------------
+Data read when the program runs (not distributed with it)
+------------------------------------------------------------------------------
+
+Koala EPG (jungle-team)  https://jungle-team.com/
+  The 7-day Movistar+ guide (XMLTV) and its service-reference map are published by the
+  Koala EPG project and downloaded by this program. Programme data belongs to Movistar+
+  and its broadcasters; this program only reads and displays it.
+
+OpenWebif  https://github.com/E2OpenPlugins/e2openplugin-OpenWebif
+  Licence: GPL-2.0. KuaEnigma2 only speaks to the OpenWebif API of the user's decoder;
+  no OpenWebif code is included.
+
+------------------------------------------------------------------------------
+Programs it uses (not included)
+------------------------------------------------------------------------------
+
+FFmpeg  https://ffmpeg.org   LGPL/GPL (depends on the build)
+  Transcodes MPEG-2 channels and recordings to H.264/AAC.
+llama.cpp (optional)  https://github.com/ggml-org/llama.cpp   MIT
+  Local AI assistant.

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kuaenigma2"
+description = "Visor web local de los canales de un deco Enigma2 (Vu+, Zgemma, Dreambox) con la guía de Movistar+ (Koala)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["enigma2", "openwebif", "iptv", "movistar", "epg", "vuplus"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Video",
+    "Natural Language :: Spanish",
+]
+
+[project.optional-dependencies]
+dev = ["ruff", "pytest"]
+
+[project.scripts]
+kuaenigma2 = "kuaenigma2.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["kuaenigma2*"]
+
+[tool.setuptools.package-data]
+kuaenigma2 = ["static/**/*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+extend-exclude = ["kuaenigma2/static/vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF", "S", "A", "PIE", "RET", "PTH"]
+ignore = ["S310", "RET505", "RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
