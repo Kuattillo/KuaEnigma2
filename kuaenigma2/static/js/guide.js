@@ -24,40 +24,42 @@ const status = (text, bad = false) => {
 
 const isScheduled = (ref, begin) => timers.some((t) => t.ref === ref && Math.abs(t.begin - begin) <= 90);
 
-function recButton(ref, item) {
+function recControl(ref, item) {
   const [begin, end, title, desc] = item;
-  const button = el('button', 'g-rec');
-  button.type = 'button';
+  const state = { on: isScheduled(ref, begin), busy: false };
+
+  const icon = el('button', 'g-rec');
+  icon.type = 'button';
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'ic');
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
   use.setAttribute('href', '#i-rec');
   svg.append(use);
-  button.append(svg);
+  icon.append(svg);
 
-  const paint = (on) => {
-    button.classList.toggle('on', on);
-    button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    button.title = on ? 'Quitar la grabación programada' : 'Grabar este programa en el deco';
-    button.setAttribute('aria-label', (on ? 'Desprogramar: ' : 'Programar grabación: ') + title);
+  const text = el('button', 'btn g-rec-text');
+  text.type = 'button';
+
+  const paint = () => {
+    icon.classList.toggle('on', state.on);
+    icon.setAttribute('aria-pressed', state.on ? 'true' : 'false');
+    icon.title = state.on ? 'Quitar la grabación programada' : 'Programar grabación en el deco';
+    icon.setAttribute('aria-label', (state.on ? 'Desprogramar: ' : 'Programar grabación: ') + title);
+    text.classList.toggle('on', state.on);
+    text.textContent = state.on ? 'Quitar grabación programada' : 'Programar grabación';
   };
-  paint(isScheduled(ref, begin));
+  paint();
 
-  if (begin <= nowTs()) {
-    button.disabled = true;
-    button.title = 'El programa ya ha empezado';
-    return button;
-  }
-
-  button.addEventListener('click', async (event) => {
-    // el botón vive dentro del <summary>: no debe abrir ni cerrar la ficha del programa
+  const toggle = async (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const on = button.classList.contains('on');
-    button.disabled = true;
+    if (state.busy) return;
+    state.busy = true;
+    icon.disabled = true;
+    text.disabled = true;
     try {
-      const response = await requestJson(on ? '/api/timers/delete' : '/api/timers', 'POST', {
+      const response = await requestJson(state.on ? '/api/timers/delete' : '/api/timers', 'POST', {
         ref, begin, end, name: title, description: desc || '',
       });
       const data = response.data || {};
@@ -65,22 +67,22 @@ function recButton(ref, item) {
         status(data.error || 'No se pudo cambiar la programación.', true);
         return;
       }
-      if (on) {
-        timers = timers.filter((t) => !(t.ref === ref && Math.abs(t.begin - begin) <= 90));
-        paint(false);
-        status('Grabación desprogramada · «' + title + '»');
-      } else {
-        timers.push({ ref, begin, end, name: title });
-        paint(true);
-        status('Grabación programada en el deco · «' + title + '»');
-      }
+      state.on = !state.on;
+      if (state.on) timers.push({ ref, begin, end, name: title });
+      else timers = timers.filter((t) => !(t.ref === ref && Math.abs(t.begin - begin) <= 90));
+      paint();
+      status((state.on ? 'Grabación programada en el deco · «' : 'Grabación desprogramada · «') + title + '»');
     } catch {
       status('El servidor local no responde.', true);
     } finally {
-      button.disabled = false;
+      state.busy = false;
+      icon.disabled = false;
+      text.disabled = false;
     }
-  });
-  return button;
+  };
+  icon.addEventListener('click', toggle);
+  text.addEventListener('click', toggle);
+  return { icon, text };
 }
 
 async function loadGuide() {
@@ -120,10 +122,13 @@ async function loadGuide() {
     const sum = el('summary');
     sum.append(el('span', 'g-time', hhmm(s)), el('span', 'g-title', title));
     if (live) sum.append(el('span', 'g-live', 'Ahora'));
-    if (c.ref) sum.append(recButton(c.ref, item));
+    const control = c.ref && e > t ? recControl(c.ref, item) : null;
+    if (control) sum.append(control.icon);
     const det = el('div', 'g-detail');
     det.append(el('p', '', desc || 'Sin descripción.'),
       el('p', 'g-meta', hhmm(s) + '–' + hhmm(e) + (cat ? ' · ' + cat : '')));
+    if (control) det.append(control.text);
+    else if (c.ref && s <= t) det.append(el('p', 'g-meta', 'Ya ha empezado: no se puede programar la grabación.'));
     d.append(sum, det);
     nodes.push(d);
   }
