@@ -1,5 +1,6 @@
 // KuaEnigma2: controlador de la página (lista de canales del deco, grabaciones, reproductor y multivisión).
 import { api, requestJson } from './api.js';
+import { initLayout } from './layout.js';
 import { initAssistant, isAssistantOpen, toggleAssist } from './assistant.js';
 import { onWake } from './audio.js';
 import { $, el, fillLogo } from './dom.js';
@@ -842,6 +843,7 @@ for (let i = 0; i < TILES; i++) state.tiles.push(new Tile(i, host));
 tilesEl.replaceChildren(...state.tiles.map((t) => t.root));
 initTheme();
 initSide();
+initLayout();
 bindEvents();
 installContextMenu();
 initAssistant({ play, multiWith, toMosaic });
