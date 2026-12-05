@@ -3,6 +3,16 @@
 El conteo de versiones empieza en la **1.0.0** (5 de diciembre de 2026). A partir de aquí:
 `1.0.x` para correcciones, `1.1.0` para funciones nuevas y `2.0.0` si cambia algo incompatible.
 
+## 1.1.0 — 2026-12-05
+
+- **Desentrelazado como el de VLC**: los canales emiten en 1080i/576i y el navegador mostraba las líneas del
+  movimiento. Se añade `yadif` automático (solo frames marcados entrelazados, igual que el modo automático de
+  VLC), forzado Yadif, Bwdif (más calidad) o desactivado.
+- **Remuestreo configurable**: Lanczos (nítido, por defecto), Bicúbica o Bilineal al escalar la imagen.
+- Nueva pestaña **Imagen** en Ajustes y las mismas opciones en el **menú contextual** del canal: al elegirlas
+  se guardan y el canal se recarga al vuelo con el filtro aplicado.
+- Verificado con `idet`: sin filtro el 100 % de los frames son TFF (peinado); en automático, 100 % progresivos.
+
 ## 1.0.1 — 2026-12-05
 
 - **Más calidad y arranque más rápido**: el 1080p se mantiene en 1080p (antes bajaba a 720p), el SD conserva

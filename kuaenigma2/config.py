@@ -57,6 +57,10 @@ class Config:
     llm_max_tokens: int = 500
     llm_timeout: float = 120.0
 
+    # video
+    video_deinterlace: str = "auto"
+    video_scaler: str = "lanczos"
+
     data_dir: Path = field(default_factory=lambda: default_data_dir(PROJECT_DIR))
     static_dir: Path = PACKAGE_DIR / "static"
 

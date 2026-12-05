@@ -1,5 +1,5 @@
 // KuaEnigma2: controlador de la página (lista de canales del deco, grabaciones, reproductor y multivisión).
-import { api } from './api.js';
+import { api, requestJson } from './api.js';
 import { initAssistant, isAssistantOpen, toggleAssist } from './assistant.js';
 import { onWake } from './audio.js';
 import { $, el, fillLogo } from './dom.js';
@@ -711,13 +711,34 @@ function placeMenu(menu, x, y) {
   menu.style.top = Math.max(8, top) + 'px';
 }
 
+function videoChoice(c, name, value, label, values) {
+  const on = String(values[name] === undefined ? '' : values[name]) === value;
+  const b = el('button', 'ctx-item' + (on ? ' on' : ''));
+  b.type = 'button';
+  b.append(el('span', 'ctx-label', label), el('span', 'ctx-tag', on ? '✓' : ''));
+  b.addEventListener('click', async () => {
+    closeContext();
+    let r;
+    try { r = await requestJson('/api/settings', 'POST', { changes: { [name]: value } }); }
+    catch { footMsg('El servidor local no responde.'); return; }
+    if (!r.ok) {
+      footMsg('No se pudo cambiar la imagen: ' + Object.values((r.data && r.data.errors) || {}).join(' · '));
+      return;
+    }
+    values[name] = value;
+    playWithAudio(c, state.audio[c.ref]);
+    footMsg((name === 'video_deinterlace' ? 'Desentrelazado: ' : 'Escalado: ') + label + ' (recargando el canal…)');
+  });
+  return b;
+}
+
 async function openContext(c, x, y) {
   closeContext();
   if (!c || !c.ref) return;
   const menu = el('div', 'ctx');
   menu.setAttribute('role', 'menu');
   const head = el('div', 'ctx-head');
-  head.append(el('strong', '', c.name), el('span', '', 'Pista de audio'));
+  head.append(el('strong', '', c.name), el('span', '', 'Audio e imagen'));
   const body = el('div', 'ctx-list');
   body.append(el('p', 'ctx-hint', 'Leyendo las pistas del deco…'));
   menu.append(head, body);
@@ -734,6 +755,25 @@ async function openContext(c, x, y) {
 
   const chosen = state.audio[c.ref];
   const rows = [];
+  let values = {};
+  try {
+    const rs = await api('/api/settings');
+    if (rs.ok && rs.data) values = rs.data.values || {};
+  } catch { /* se queda con los valores por defecto */ }
+
+  const DEINT = [
+    ['auto', 'Automático (como VLC)'],
+    ['yadif', 'Yadif (suave)'],
+    ['bwdif', 'Bwdif (más calidad)'],
+    ['off', 'Desactivado'],
+  ];
+  const SCALER = [['lanczos', 'Lanczos (nítido)'], ['bicubic', 'Bicúbica'], ['bilinear', 'Bilineal (suave)']];
+  rows.push(el('p', 'ctx-title', 'Imagen · desentrelazado'));
+  for (const [value, label] of DEINT) rows.push(videoChoice(c, 'video_deinterlace', value, label, values));
+  rows.push(el('p', 'ctx-title', 'Imagen · escalado'));
+  for (const [value, label] of SCALER) rows.push(videoChoice(c, 'video_scaler', value, label, values));
+  rows.push(el('div', 'ctx-sep'), el('p', 'ctx-title', 'Pista de audio'));
+
   const auto = el('button', 'ctx-item' + (chosen === undefined ? ' on' : ''));
   auto.type = 'button';
   auto.append(el('span', 'ctx-label', 'Automática (español)'));
@@ -750,6 +790,7 @@ async function openContext(c, x, y) {
     rows.push(b);
   }
   if (!data.tracks.length) rows.push(el('p', 'ctx-hint', 'El deco aún no ha dicho qué pistas tiene: dale al play un momento y vuelve a abrir el menú.'));
+
   body.replaceChildren(...rows);
   placeMenu(menu, x, y);
 }

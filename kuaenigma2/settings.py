@@ -24,19 +24,20 @@ MAX_URL = 500
 MAX_TEXT = 200
 HOSTNAME = re.compile(r"^[A-Za-z0-9._-]{1,253}$|^\[[0-9A-Fa-f:.]{2,45}\]$")
 
-SECTIONS = {"deco": "Deco", "lists": "Listas y guía", "ai": "Asistente de IA"}
+SECTIONS = {"deco": "Deco", "video": "Imagen", "lists": "Listas y guía", "ai": "Asistente de IA"}
 
 
 @dataclass(frozen=True)
 class Field:
     name: str
     section: str
-    kind: str  # text | int | float | bool | secret | url
+    kind: str  # text | int | float | bool | secret | url | choice
     default: Any
     minimum: float | None = None
     maximum: float | None = None
     max_length: int = MAX_TEXT
     affects: tuple[str, ...] = ()
+    options: tuple[str, ...] = ()
 
     def clean(self, value: Any) -> Any:
         if self.kind == "bool":
@@ -65,6 +66,10 @@ class Field:
             if self.maximum is not None and number > self.maximum:
                 raise ValueError(f"el máximo es {self.maximum}")
             return number
+        if self.kind == "choice":
+            if not isinstance(value, str) or value.strip() not in self.options:
+                raise ValueError("elige una de las opciones")
+            return value.strip()
         if not isinstance(value, str):
             raise ValueError("tiene que ser texto")
         text = value.strip()
@@ -89,6 +94,10 @@ FIELDS: tuple[Field, ...] = (
     Field("e2_user", "deco", "text", "", max_length=80, affects=("deco",)),
     Field("e2_password", "deco", "secret", "", max_length=120, affects=("deco",)),
     Field("e2_bouquet", "deco", "text", DEFAULT_BOUQUET, max_length=120, affects=("deco",)),
+    Field("video_deinterlace", "video", "choice", "auto",
+          options=("auto", "yadif", "bwdif", "off"), affects=("video",)),
+    Field("video_scaler", "video", "choice", "lanczos",
+          options=("lanczos", "bicubic", "bilinear"), affects=("video",)),
     Field("update_minutes", "lists", "int", 30, 5, 1440, affects=("deco",)),
     Field("epg_enabled", "lists", "bool", True, affects=("epg",)),
     Field("epg_hours", "lists", "int", 6, 1, 72, affects=("epg",)),
@@ -156,6 +165,7 @@ class SettingsStore:
                     "secret": f.kind == "secret",
                     "locked": f.name in self.config.locked,
                     "has_value": bool(value) if f.kind == "secret" else None,
+                    "options": list(f.options),
                 }
             )
         return {"fields": fields, "sections": SECTIONS, "values": values, "port": DEFAULT_PORT}
@@ -211,6 +221,8 @@ LABELS = {
     "e2_user": "Usuario del webif (opcional)",
     "e2_password": "Contraseña del webif (opcional)",
     "e2_bouquet": "Bouquet de canales",
+    "video_deinterlace": "Desentrelazado (quitar las líneas en movimiento)",
+    "video_scaler": "Remuestreo al escalar la imagen",
     "update_minutes": "Releer los canales cada (minutos)",
     "epg_enabled": "Descargar la guía de Koala",
     "epg_hours": "Actualizar la guía cada (horas)",
@@ -233,4 +245,6 @@ HINTS = {
     "e2_password": "Se guarda en tu equipo y no se vuelve a mostrar.",
     "e2_bouquet": "Nombre del bouquet del deco. Vacío = todos los bouquets, sin repetir canales.",
     "epg_source": "Guía de Movistar+ publicada por Koala, con 7 días.",
+    "video_deinterlace": "Auto aplica yadif solo a los canales entrelazados (como hace VLC); Yadif y Bwdif fuerzan el filtro; Bwdif da más calidad a cambio de CPU; Desactivado deja la imagen original con sus líneas.",
+    "video_scaler": "Lanczos es el más nítido; Bicúbica y Bilineal suavizan más y gastan menos CPU.",
 }

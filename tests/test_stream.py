@@ -210,3 +210,16 @@ def test_ffmpeg_copia_el_video_cuando_solo_hay_que_convertir_el_audio():
     assert cmd[cmd.index("-c:v") + 1] == "copy"
     assert "libx264" not in cmd
     assert cmd[cmd.index("-c:a") + 1] == "aac"
+
+
+def test_auto_desentrelaza_solo_los_canales_entrelazados():
+    probe = Probe(vcodec="h264", acodecs=("mp3",), direct=False, url="http://deco/1")
+    vf = Streamer(Config()).command(probe)[Streamer(Config()).command(probe).index("-vf") + 1]
+    assert "yadif=deint=interlaced" in vf
+
+
+def test_desentrelazado_desactivado_no_mete_filtro():
+    cfg = Config(video_deinterlace="off")
+    probe = Probe(vcodec="h264", acodecs=("mp3",), direct=False, url="http://deco/1")
+    cmd = Streamer(cfg).command(probe)
+    assert "yadif" not in cmd[cmd.index("-vf") + 1]

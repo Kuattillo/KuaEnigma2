@@ -459,6 +459,13 @@ class Streamer:
         contra el deco, para no abrir una segunda conexión.
         """
         ffmpeg = self.ffmpeg()
+        deint = getattr(self.config, "video_deinterlace", "auto")
+        pre = {
+            "yadif": ["yadif=deint=all"],
+            "bwdif": ["bwdif=deint=all"],
+            "auto": ["yadif=deint=interlaced"],
+        }.get(deint, [])
+        scaler = getattr(self.config, "video_scaler", "lanczos")
         if copy_video:
             # el deco no repite SPS/PPS en cada IDR: se inyectan para que el decodificador del navegador arranque
             video = ["-c:v", "copy", "-bsf:v", "dump_extra"]
@@ -466,7 +473,7 @@ class Streamer:
         elif low:
             scale = "854:480:force_original_aspect_ratio=decrease,pad=854:480:(ow-iw)/2:(oh-ih)/2"
             video = [
-                "-vf", "scale=" + scale,
+                "-vf", ",".join(pre + ["scale=" + scale]),
                 "-c:v", "libx264", "-preset", "ultrafast", "-b:v", "1300k", "-maxrate", "1600k",
                 "-bufsize", "3200k", "-tune", "zerolatency",
                 "-profile:v", "main", "-pix_fmt", "yuv420p",
@@ -477,7 +484,7 @@ class Streamer:
             # 1080p se mantiene en 1080p. CRF en vez de bitrate fijo: más calidad por píxel.
             scale = "scale=iw*sar:ih,setsar=1,scale=w='min(1920,iw)':h='min(1080,ih)'"
             video = [
-                "-vf", scale,
+                "-vf", ",".join(pre + [scale]),
                 "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "12M", "-bufsize", "24M",
                 "-tune", "zerolatency", "-profile:v", "high", "-pix_fmt", "yuv420p",
             ]
@@ -489,6 +496,7 @@ class Streamer:
             "-fflags", "+nobuffer+genpts", "-probesize", "200000", "-analyzeduration", "150000",
             "-i", source,
             "-map", "0:v:0?", "-map", f"0:a:{track}?",
+            "-sws_flags", scaler + "+accurate_rnd+full_chroma_int",
             *video, *audio_args,
             "-muxdelay", "0", "-muxpreload", "0",
             "-f", "mpegts", "-flush_packets", "1", "pipe:1",

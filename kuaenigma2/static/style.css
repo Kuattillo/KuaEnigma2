@@ -577,7 +577,7 @@ html[data-atmosphere="silk"] .brand-name, html[data-atmosphere="daylight"] .bran
 .ctx-head { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
 .ctx-head strong { font-size: 13px; }
 .ctx-head span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.ctx-list { display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; }
+.ctx-list { display: flex; flex-direction: column; gap: 2px; max-height: min(70vh, 560px); overflow: auto; }
 .ctx-item {
   display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;
   padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: inherit;
@@ -589,6 +589,8 @@ html[data-atmosphere="silk"] .brand-name, html[data-atmosphere="daylight"] .bran
 .ctx-codec { font-size: 10px; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 4px; }
 .ctx-tag { color: var(--accent); font-weight: 700; min-width: 14px; text-align: right; }
 .ctx-hint { margin: 6px 10px 8px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+.ctx-sep { height: 1px; background: var(--line); margin: 6px 0 2px; }
+.ctx-title { margin: 6px 10px 2px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 /* ===================== atmósferas (inspiradas en PulseCore) ===================== */
 html[data-atmosphere="aurora"] {

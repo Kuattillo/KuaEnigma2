@@ -7,6 +7,16 @@ let hooks = null;
 let snapshot = null;
 const inputs = new Map(); // nombre del ajuste -> su control
 
+const CHOICE_LABELS = {
+  auto: 'Automático (recomendado)',
+  yadif: 'Yadif (suave)',
+  bwdif: 'Bwdif (más calidad)',
+  off: 'Desactivado',
+  lanczos: 'Lanczos (nítido)',
+  bicubic: 'Bicúbica (equilibrada)',
+  bilinear: 'Bilineal (suave)',
+};
+
 const dlg = () => $('setDlg');
 const say = (text, bad = false) => {
   const n = $('setMsg');
@@ -26,7 +36,10 @@ function fieldNode(f) {
   } else {
     const label = el('label');
     label.append(el('span', '', f.label));
-    if (f.type === 'int' || f.type === 'float') {
+    if (f.type === 'choice') {
+      input = el('select');
+      for (const value of f.options || []) input.append(new Option(CHOICE_LABELS[value] || value, value));
+    } else if (f.type === 'int' || f.type === 'float') {
       input = el('input');
       input.type = 'number';
       input.step = f.type === 'float' ? '0.1' : '1';
