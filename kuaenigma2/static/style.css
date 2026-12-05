@@ -46,6 +46,7 @@ button, input, select { font: inherit; color: inherit; }
 .app {
   height: 100dvh;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: 1fr 7px var(--panel-w, clamp(300px, 24vw, 380px));
   grid-template-areas: "stage grip panel";
 }
@@ -61,9 +62,11 @@ button, input, select { font: inherit; color: inherit; }
 body.resizing-x { cursor: col-resize; user-select: none; }
 body.resizing-y { cursor: row-resize; user-select: none; }
 body.resizing-x .tile video, body.resizing-y .tile video, body.resizing-x iframe, body.resizing-y iframe { pointer-events: none; }
+.stage.screen-custom { overflow-y: auto; }
+.stage.screen-custom .deck { flex: 0 0 auto; align-items: center; align-content: center; overflow: visible; }
 
 /* ---------- escenario ---------- */
-.stage { grid-area: stage; display: flex; flex-direction: column; min-width: 0; padding: 16px; gap: 12px; }
+.stage { grid-area: stage; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; padding: 16px; gap: 12px; }
 .screen {
   position: relative;
   background: var(--screen);
@@ -239,7 +242,7 @@ body.resizing-x .tile video, body.resizing-y .tile video, body.resizing-x iframe
 
 .deck {
   background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
-  padding: 10px 14px; min-height: 0;
+  padding: 10px 14px; min-height: 0; flex: 0 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
 }
 .now { display: flex; align-items: center; gap: 14px; min-width: 0; }

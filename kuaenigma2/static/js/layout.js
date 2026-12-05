@@ -21,6 +21,8 @@ export function initLayout() {
   const app = $('app');
   const panel = $('panel');
   const deck = document.querySelector('.deck');
+  const stage = document.querySelector('.stage');
+  const screenEl = $('screen');
   const gripPanel = $('gripPanel');
   const gripDeck = $('gripDeck');
   const saved = load();
@@ -29,26 +31,29 @@ export function initLayout() {
     if (width) app.style.setProperty('--panel-w', width + 'px');
     else app.style.removeProperty('--panel-w');
   };
-  const applyDeck = (height) => {
+  let screenH = 0;
+  const applyScreen = (height) => {
     if (height) {
-      deck.style.height = height + 'px';
-      deck.style.overflow = 'auto';
+      screenH = height;
+      stage.classList.add('screen-custom');
+      screenEl.style.flex = '0 0 ' + height + 'px';
     } else {
-      deck.style.height = '';
-      deck.style.overflow = '';
+      screenH = 0;
+      stage.classList.remove('screen-custom');
+      screenEl.style.removeProperty('flex');
     }
   };
   if (saved.panel) applyPanel(saved.panel);
-  if (saved.deck) applyDeck(saved.deck);
+  if (saved.screen) applyScreen(saved.screen);
 
   const persist = () => {
     const data = {};
     if (app.style.getPropertyValue('--panel-w')) data.panel = parseInt(app.style.getPropertyValue('--panel-w'), 10);
-    if (deck.style.height) data.deck = parseInt(deck.style.height, 10);
+    if (screenH) data.screen = Math.round(screenH);
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* modo privado */ }
   };
 
-  const drag = (grip, axis, sizeAt, move) => {
+  const drag = (grip, axis, sizeAt, move, limitAt) => {
     grip.addEventListener('pointerdown', (event) => {
       if (event.button !== 0) return;
       event.preventDefault();
@@ -57,7 +62,8 @@ export function initLayout() {
       document.body.classList.add(axis === 'x' ? 'resizing-x' : 'resizing-y');
       const start = axis === 'x' ? event.clientX : event.clientY;
       const base = sizeAt();
-      const onMove = (ev) => move(axis === 'x' ? ev.clientX - start : ev.clientY - start, base);
+      const limit = limitAt ? limitAt() : 0;
+      const onMove = (ev) => move(axis === 'x' ? ev.clientX - start : ev.clientY - start, base, limit);
       const onUp = () => {
         grip.releasePointerCapture(event.pointerId);
         grip.classList.remove('dragging');
@@ -77,7 +83,7 @@ export function initLayout() {
         : (event.key === 'ArrowUp' ? STEP : event.key === 'ArrowDown' ? -STEP : 0);
       if (!back) return;
       event.preventDefault();
-      move(back, sizeAt());
+      move(back, sizeAt(), limitAt ? limitAt() : 0);
       persist();
     });
   };
@@ -94,18 +100,20 @@ export function initLayout() {
     gripPanel.title = 'Arrastra para cambiar el ancho de la lista · doble clic para restaurar';
   }
 
+  const maxScreen = () => Math.max(160, stage.clientHeight - deck.scrollHeight - 24);
   if (gripDeck) {
-    const startHeight = () => deck.getBoundingClientRect().height;
-    drag(gripDeck, 'y', startHeight, (delta, base) => {
-      applyDeck(clamp(base - delta, MIN_DECK, window.innerHeight * 0.6));
-    });
-    gripDeck.addEventListener('dblclick', () => { applyDeck(null); persist(); });
-    gripDeck.title = 'Arrastra para cambiar el alto de la información · doble clic para restaurar';
+    const startHeight = () => screenEl.getBoundingClientRect().height;
+    drag(gripDeck, 'y', startHeight, (delta, base, limit) => {
+      applyScreen(clamp(base + delta, 160, limit || maxScreen()));
+    }, maxScreen);
+    gripDeck.addEventListener('dblclick', () => { applyScreen(null); persist(); });
+    gripDeck.title = 'Arrastra para cambiar el alto de la pantalla de vídeo · doble clic para restaurar';
   }
 
   window.addEventListener('resize', () => {
     if (app.style.getPropertyValue('--panel-w')) {
       applyPanel(clamp(parseInt(app.style.getPropertyValue('--panel-w'), 10), MIN_PANEL, maxPanel()));
     }
+    if (screenH) applyScreen(clamp(screenH, 160, maxScreen()));
   });
 }

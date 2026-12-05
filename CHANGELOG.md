@@ -3,8 +3,9 @@
 ## Sin publicar
 
 - **Interfaz redimensionable**: asa vertical entre el vídeo y la lista (ancho de la lista) y asa horizontal
-  sobre la banda inferior (alto de la información), con doble clic para restaurar y tamaño recordado en el
-  navegador. Solo cambia el layout: el stream no se reconecta ni se corta. Verificado a 2560×1440 (4K al 150 %),
+  bajo la pantalla que cambia el alto del vídeo dejando el faldón de información completo (ya no se encoge
+  nunca), con doble clic para restaurar y tamaño recordado. Solo cambia el layout: el stream no se reconecta,
+  mantiene su relación de aspecto y sigue reproduciéndose. Verificado a 2560×1440 (4K al 150 %),
   1707×960 y 1366×768 sin desbordamiento.
 
 El conteo de versiones empieza en la **1.0.0** (5 de diciembre de 2026). A partir de aquí:
