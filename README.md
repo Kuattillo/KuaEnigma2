@@ -116,6 +116,13 @@ webif con XML de ejemplo.
 La **1.0.0** es la primera versión publicada y el punto de partida del conteo: `1.0.x` para correcciones,
 `1.1.0` para funciones nuevas. El detalle de cada versión está en [CHANGELOG.md](CHANGELOG.md).
 
+## Contacto
+
+¿Dudas, fallos o sugerencias? Escríbeme por cualquiera de estas vías:
+
+[![Telegram](https://img.shields.io/badge/Telegram-%40Kuatto-26A5E4?logo=telegram&logoColor=white)](https://t.me/Kuatto)
+[![Email](https://img.shields.io/badge/Email-kuatto%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:kuatto@gmail.com)
+
 ## Créditos y licencia
 
 Apache 2.0. Fork de TDT local (LaQuay), con mpegts.js (Apache 2.0) y la guía de jungle-team (Koala EPG).
