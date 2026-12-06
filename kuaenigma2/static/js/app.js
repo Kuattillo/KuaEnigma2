@@ -263,6 +263,7 @@ function updateDeck() {
   syncGuide();
   $('btnPip').disabled = !c;
   $('btnStop').disabled = !(c && c.ref);
+  $('btnShot').disabled = !c;
   const fav = $('btnFav');
   fav.disabled = !c || c.kind === 'rec';
   const on = !!(c && state.favs.has(c.id));
@@ -349,6 +350,41 @@ function applyLayout() {
 }
 
 function applyAudio() { state.tiles.forEach((t) => t.syncAudio()); }
+
+/** Guarda el fotograma que hay ahora mismo en la casilla activa (el vídeo es del mismo origen: no hay CORS). */
+function captureFrame() {
+  const tile = focusTile();
+  const video = tile && tile.video;
+  if (!video || !video.videoWidth || video.readyState < 2) {
+    footMsg('Todavía no hay imagen en pantalla que capturar.');
+    return;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  try {
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+  } catch {
+    footMsg('El navegador no permite capturar este vídeo.');
+    return;
+  }
+  canvas.toBlob((blob) => {
+    if (!blob) {
+      footMsg('No se pudo crear la captura.');
+      return;
+    }
+    const name = ((tile.c && tile.c.name) || 'canal').replace(/[\\/:*?"<>|]+/g, ' ').trim();
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${name} ${stamp}.png`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+    footMsg(`Captura guardada · ${canvas.width}×${canvas.height}`);
+  }, 'image/png');
+}
 
 function syncMultiUi() {
   const on = (b, v) => $(b).setAttribute('aria-pressed', v ? 'true' : 'false');
@@ -648,6 +684,7 @@ function bindEvents() {
   $('btnFav').addEventListener('click', () => toggleFav(cur()));
   $('btnFull').addEventListener('click', toggleFull);
   $('btnStop').addEventListener('click', stopDeco);
+  $('btnShot').addEventListener('click', captureFrame);
   if (!document.pictureInPictureEnabled) $('btnPip').hidden = true;
   $('btnPip').addEventListener('click', togglePip);
   $('btnMulti').addEventListener('click', () => setMode(state.mode === 'multi' ? 'single' : 'multi'));

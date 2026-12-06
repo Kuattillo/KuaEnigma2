@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 1.2.2 — 2026-12-06
+
+- **Captura del fotograma**: botón «Captura» en el faldón que guarda en PNG la imagen actual de la casilla
+  activa, a su resolución nativa (1920×1080 en las pruebas), con el nombre del canal y la fecha. No toca el
+  stream: dibuja el `<video>` en un canvas del mismo origen.
+
 ## 1.2.1 — 2026-12-06
 
 - **Abrir la página desde un enlace de otro sitio** (el acceso directo del homepage, un marcador compartido,
