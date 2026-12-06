@@ -110,14 +110,30 @@ class Handler(BaseHTTPRequestHandler):
             if name not in ("localhost", "127.0.0.1", "::1"):
                 self._json(403, {"error": "host no permitido"})
                 return False
-        if self.headers.get("Sec-Fetch-Site", "same-origin") not in ("same-origin", "none"):
+        # Abrir la página desde un enlace de otro sitio (el homepage, un marcador, un chat) es una
+        # navegación de primer nivel: ese sitio no puede leer la respuesta, así que se permite. Todo
+        # lo demás (fetch, iframe, img, POST) sigue exigiendo el mismo origen.
+        sitio = self.headers.get("Sec-Fetch-Site", "same-origin")
+        if not self._incoming_link() and sitio not in ("same-origin", "none"):
             self._json(403, {"error": "petición de otro origen"})
             return False
+        # El esquema no se compara: detrás de un proxy HTTPS (NPM) el Origin es https y el Host no lo dice.
         origin = self.headers.get("Origin")
-        if origin and origin != "http://" + host:
+        if origin and host_of(origin) != host_of("//" + host):
             self._json(403, {"error": "origen no permitido"})
             return False
         return True
+
+    def _incoming_link(self) -> bool:
+        """Un navegador abriendo una página nuestra desde un enlace de fuera (GET de primer nivel)."""
+        if self.command not in ("GET", "HEAD"):
+            return False
+        if self.headers.get("Sec-Fetch-Mode", "") != "navigate":
+            return False
+        if self.headers.get("Sec-Fetch-Dest", "") != "document":
+            return False
+        path = urllib.parse.urlsplit(self.path).path
+        return not path.startswith(("/api/", "/proxy", "/stream", "/rec", "/picon"))
 
     # ---- GET
     def do_GET(self) -> None:

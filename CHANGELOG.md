@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 1.2.1 — 2026-12-06
+
+- **Abrir la página desde un enlace de otro sitio** (el acceso directo del homepage, un marcador compartido,
+  un chat): el guardián de origen rechazaba la navegación con `petición de otro origen` y solo se entraba
+  pegando la URL en una pestaña nueva. Ahora una navegación de primer nivel a una página se permite; la API,
+  el proxy, el vídeo y los `POST` siguen exigiendo el mismo origen.
+- **`Origin` con HTTPS detrás del proxy**: se comparaba contra `http://<Host>`, así que con NPM en https
+  cualquier petición con `Origin` (los `POST` de guardar ajustes, favoritos o programar) caía en
+  `origen no permitido`. Ahora se compara solo el nombre del host.
+
 ## 1.2.0 — 2026-12-05
 
 - **Interfaz redimensionable**: asa vertical entre el vídeo y la lista (ancho de la lista) y asa horizontal
