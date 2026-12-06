@@ -1,8 +1,8 @@
 services:
   kuaenigma2:
-    image: kuaenigma2:1.0.0
+    image: ghcr.io/kuattillo/kuaenigma2:latest
     container_name: kuaenigma2
-    pull_policy: never
+    pull_policy: always
     restart: always
     network_mode: host
     user: "${PUID:-1000}:${PGID:-1000}"

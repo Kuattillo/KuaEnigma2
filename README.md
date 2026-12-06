@@ -40,9 +40,9 @@ la guía, el sonido y el aspecto. Aquí se le quitó la TDT, la radio y U7D, y s
 ```yaml
 services:
   kuaenigma2:
-    image: kuaenigma2:1.0.0
+    image: ghcr.io/kuattillo/kuaenigma2:latest
     container_name: kuaenigma2
-    pull_policy: never
+    pull_policy: always
     restart: always
     network_mode: host
     user: "1000:1000"
@@ -59,9 +59,12 @@ services:
 ```
 
 ```bash
-docker build -t kuaenigma2:1.0.0 .
-docker run --rm --network host -v "$PWD/data:/data" -e E2_HOST=192.168.1.50 kuaenigma2:1.0.0
+docker pull ghcr.io/kuattillo/kuaenigma2:latest
+docker run --rm --network host -v "$PWD/data:/data" -e E2_HOST=192.168.1.50 ghcr.io/kuattillo/kuaenigma2:latest
 ```
+
+La imagen se publica en `ghcr.io/kuattillo/kuaenigma2` con `latest` y el número de versión en cada push a
+`main` o tag `v*`. Para construirla en local: `docker build -t kuaenigma2 .`.
 
 Abre `http://IP:8789/`. Si no hay deco configurado, la propia página pide la dirección en **Ajustes**.
 
