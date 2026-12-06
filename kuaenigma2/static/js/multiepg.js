@@ -145,7 +145,8 @@ function render() {
   ruler.append(el('div', 'mepg-who mepg-head', 'Canal'));
   const lane = el('div', 'mepg-lane');
   const span = end - start;
-  for (let t = start; t < end; t += 1800) {
+  const step = window.innerWidth <= 860 ? 3600 : 1800;
+  for (let t = start; t < end; t += step) {
     const tick = el('span', 'mepg-tick', hhmm(t));
     tick.style.left = (((t - start) / span) * 100).toFixed(3) + '%';
     lane.append(tick);

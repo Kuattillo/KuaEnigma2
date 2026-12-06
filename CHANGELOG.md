@@ -1,5 +1,14 @@
 # Historial de versiones
 
+## 1.3.1 — 2026-12-06
+
+- **Uso desde el móvil**: en vertical el vídeo queda en 16:9 arriba, los mandos pasan a una franja deslizable
+  y la lista de canales ocupa el resto con scroll (antes se quedaba sin altura). En horizontal se reparte a
+  dos columnas, vídeo a la izquierda y lista a la derecha.
+- Cabecera del panel compacta en móvil (marca, pestañas, búsqueda y sección a ancho completo) y marca legible
+  en temas claros.
+- **EPG Múltiple a pantalla completa** en móvil, con regla horaria cada hora para que no se solapen las horas.
+
 ## 1.3.0 — 2026-12-06
 
 - **EPG Múltiple**: botón en el faldón que abre una rejilla con todos los canales de la guía descargada, regla
