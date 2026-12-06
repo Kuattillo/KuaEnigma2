@@ -54,3 +54,23 @@ def test_parse_xmltv_rejects_nothing_without_title():
     ).encode()
     guide, _names, _shown = parse_xmltv(data, now=now)
     assert guide == {}
+
+
+def test_payload_multi_recorta_a_la_ventana():
+    import threading
+
+    from kuaenigma2.epg import EpgSyncer
+
+    now = 1_000_000.0
+    store = type("Store", (), {})()
+    store.lock = threading.Lock()
+    store.epg = {
+        "A": [[now - 600, now + 600, "Ahora", "", ""], [now + 7200, now + 9000, "Lejos", "", ""]],
+        "B": [[now - 7200, now - 3600, "Pasado", "", ""]],
+    }
+    epg = EpgSyncer.__new__(EpgSyncer)
+    epg.store = store
+    out = epg.payload_multi(4, now=now)
+    assert list(out["channels"]) == ["A"]
+    assert out["channels"]["A"][0][2] == "Ahora"
+    assert out["start"] <= now <= out["end"]

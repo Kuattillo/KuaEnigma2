@@ -152,6 +152,12 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"version": __version__, "name": "kuaenigma2"})
         elif path == "/api/status":
             self._json(200, app.status_payload())
+        elif path == "/api/epg/multi":
+            hours = arg("h", 3) or "4"
+            try:
+                self._json(200, app.epg.payload_multi(int(hours)))
+            except ValueError:
+                self._json(400, {"error": "horas no válidas"})
         elif path == "/api/epg":
             self._json(200, app.epg.payload(arg("id", 200)))
         elif path == "/api/recordings":

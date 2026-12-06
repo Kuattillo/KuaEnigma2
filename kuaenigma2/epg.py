@@ -176,6 +176,21 @@ class EpgSyncer:
             if stop.wait(TICK_SECONDS):
                 return
 
+    def payload_multi(self, hours: int = 4, now: float | None = None) -> dict[str, Any]:
+        """Programas de todos los canales dentro de una ventana, para la EPG múltiple."""
+        now = time.time() if now is None else now
+        hours = max(1, min(int(hours), 12))
+        start = int(now // 1800 * 1800) - 1800
+        end = start + hours * 3600
+        store = self.store
+        with store.lock:
+            channels: dict[str, list[Programme]] = {}
+            for key, programmes in store.epg.items():
+                items = [p for p in programmes if p[1] > start and p[0] < end][:40]
+                if items:
+                    channels[key] = items
+        return {"start": start, "end": end, "now": now, "channels": channels}
+
     def payload(self, epg_id: str = "", now: float | None = None) -> dict[str, Any]:
         """Sin id: los tres próximos programas de cada canal. Con id: la guía completa de ese canal."""
         now = time.time() if now is None else now

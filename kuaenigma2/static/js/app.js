@@ -5,6 +5,7 @@ import { initAssistant, isAssistantOpen, toggleAssist } from './assistant.js';
 import { onWake } from './audio.js';
 import { $, el, fillLogo } from './dom.js';
 import { isGuideOpen, syncGuide, toggleGuide } from './guide.js';
+import { initMultiEpg, toggleMultiEpg } from './multiepg.js';
 import { nearestSecs } from './lib/commands.js';
 import { epgDetail, epgOf, progress } from './lib/epg.js';
 import { categoriesOf, filterChannels } from './lib/filters.js';
@@ -699,6 +700,10 @@ function bindEvents() {
   $('btnPanel').addEventListener('click', () => setPanel(appEl.classList.contains('collapsed')));
   $('btnGuide').addEventListener('click', () => toggleGuide());
   $('guideClose').addEventListener('click', () => toggleGuide());
+  $('btnMultiEpg').addEventListener('click', () => {
+    if (isGuideOpen()) toggleGuide();
+    toggleMultiEpg();
+  });
   $('btnQuit').addEventListener('click', async () => {
     if (!window.confirm('¿Cerrar KuaEnigma2? Se parará la reproducción.')) return;
     try { await api('/api/quit', 'POST'); } catch { /* puede cerrarse antes de contestar */ }
@@ -884,6 +889,7 @@ initLayout();
 bindEvents();
 installContextMenu();
 initAssistant({ play, multiWith, toMosaic });
+initMultiEpg();
 initSound({ apply: applyAudio });
 initSettings({ reload: () => load(true), footMsg });
 onWake(applyAudio);

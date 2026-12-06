@@ -1,5 +1,15 @@
 # Historial de versiones
 
+## 1.3.0 — 2026-12-06
+
+- **EPG Múltiple**: botón en el faldón que abre una rejilla con todos los canales de la guía descargada, regla
+  de 4 horas, línea de «ahora», filtros (todos/favoritos/deportes/cine) y búsqueda por canal o programa.
+- Cada programa futuro lleva un **icono de grabación**: se programa o se quita en el deco en el mismo sitio,
+  reutilizando `/api/timers` y `/api/timers/delete` (misma validación y tolerancia de 90 s que la guía).
+- Ficha flotante con título, canal, horario, descripción y botón de grabar; los programas ya empezados no se
+  pueden programar (igual que en la guía).
+- Endpoint `/api/epg/multi?h=4` que sirve la ventana de programación de todos los canales de una vez.
+
 ## 1.2.2 — 2026-12-06
 
 - **Captura del fotograma**: botón «Captura» en el faldón que guarda en PNG la imagen actual de la casilla

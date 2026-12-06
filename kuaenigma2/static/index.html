@@ -26,6 +26,7 @@
   <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h14"/><path d="M14 4.5L17.5 8 14 11.5"/><path d="M21 16H7"/><path d="M10 12.5L6.5 16l3.5 3.5"/></g></symbol>
   <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16" fill="none"/><path d="M5.5 8h1M5.5 11h1" stroke-linecap="round"/></g></symbol>
   <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 8.5h3l1.6-2.2h7.8l1.6 2.2h3v10.2h-17z"/><circle cx="12" cy="13.3" r="3.3"/></g></symbol>
+  <symbol id="i-multiepg" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M8 4.5v-1M16 4.5v-1M6.5 12.5h5M6.5 16h3M14 12.5h3.5M14 16h3.5"/></g></symbol>
 </svg>
 <div class="app" id="app">
 
@@ -52,6 +53,29 @@
           <button class="btn" id="guideClose" type="button">Cerrar</button>
         </header>
         <div class="guide-body" id="guideBody"></div>
+      </section>
+
+      <section class="multiepg" id="multiEpg" hidden aria-labelledby="mepgTitle">
+        <header class="mepg-head">
+          <div><h3 id="mepgTitle">EPG Múltiple</h3><span class="mepg-sub">Todos los canales de la guía descargada</span></div>
+          <div class="mepg-filters" id="mepgFilters">
+            <button class="chip on" type="button" data-filter="all">Todos</button>
+            <button class="chip" type="button" data-filter="fav">Favoritos</button>
+            <button class="chip" type="button" data-filter="sport">Deportes</button>
+            <button class="chip" type="button" data-filter="cine">Cine</button>
+          </div>
+          <input class="mepg-search" id="mepgSearch" type="search" placeholder="Buscar canal o programa…" aria-label="Buscar canal o programa">
+          <span class="mepg-status" id="mepgStatus" role="status" aria-live="polite"></span>
+          <button class="btn" id="mepgClose" type="button">Cerrar</button>
+        </header>
+        <div class="mepg-toolbar"><span id="mepgRange"></span><span class="mepg-hint">◉ programa la grabación en el deco</span></div>
+        <div class="mepg-body" id="mepgBody"></div>
+        <aside class="mepg-detail" id="mepgDetail" hidden>
+          <div class="mepg-dhead"><h4 id="mepgDTitle"></h4><button class="btn" id="mepgDClose" type="button" aria-label="Cerrar ficha">✕</button></div>
+          <p class="mepg-dmeta" id="mepgDMeta"></p>
+          <p class="mepg-ddesc" id="mepgDDesc"></p>
+          <button class="btn mepg-drec" id="mepgDRec" type="button"><span class="mepg-dot"></span><span id="mepgDRecT">Programar grabación</span></button>
+        </aside>
       </section>
     </div>
     <div class="grip grip-h" id="gripDeck" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Alto de la pantalla de vídeo"></div>
@@ -85,6 +109,7 @@
         <button class="btn" id="btnMulti" type="button" aria-pressed="false" title="Ver cuatro canales a la vez"><svg class="ic" aria-hidden="true"><use href="#i-multi"/></svg><span>Multivisión</span></button>
         <button class="btn" id="btnAsk" type="button" aria-pressed="false" hidden title="Preguntar o dar órdenes a la IA local (Ctrl+K)"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Asistente</span></button>
         <button class="btn" id="btnGuide" type="button" aria-pressed="false" title="Programación del canal activo"><svg class="ic" aria-hidden="true"><use href="#i-guide"/></svg><span>Guía</span></button>
+        <button class="btn" id="btnMultiEpg" type="button" aria-pressed="false" title="Guía de todos los canales con grabación directa"><svg class="ic" aria-hidden="true"><use href="#i-multiepg"/></svg><span>EPG Múltiple</span></button>
         <button class="btn" id="btnSound" type="button" title="Igualar el volumen y ecualizador"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span>Sonido</span></button>
         <button class="btn" id="btnFav" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span>Favorito</span></button>
         <button class="btn" id="btnPip" type="button"><svg class="ic" aria-hidden="true"><use href="#i-pip"/></svg><span>Ventana flotante</span></button>
